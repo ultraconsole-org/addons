@@ -65,7 +65,8 @@ type App struct {
 	Routes []Route
 }
 
-// Serve registers the addon. Call it from main.
+// Serve registers the addon. Call it from an init function: the panel loads the module as a library
+// (-buildmode=c-shared), so init runs and main never does.
 func Serve(a *App) { app = a }
 
 // Lang is the language the addon should use (es or en), as set in its Settings.
@@ -89,7 +90,14 @@ func dispatch(b []byte) (out []byte) {
 		}
 	}()
 	var m message
-	if err := json.Unmarshal(b, &m); err != nil || app == nil {
+	if err := json.Unmarshal(b, &m); err != nil {
+		return nil
+	}
+	if app == nil {
+		if m.Type == "http" {
+			out, _ = json.Marshal(Error(500, "not_registered", "The addon didn't register itself: call uc.Serve from init."))
+			return out
+		}
 		return nil
 	}
 	if m.Lang != "" {

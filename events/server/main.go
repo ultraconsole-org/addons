@@ -13,7 +13,10 @@ import (
 	"github.com/ultraconsole-org/addons/sdk/uc"
 )
 
-func main() {
+// The panel loads the module as a library: init runs, main never does.
+func main() {}
+
+func init() {
 	uc.Serve(&uc.App{
 		Init:    initDB,
 		Tick:    tick,

@@ -20,7 +20,7 @@ The command checks the signature of the catalog and the SHA-256 of the package, 
 
 An addon is a folder with an `addon.json` and up to three built files:
 
-- `server.wasm` — its logic, a WebAssembly module the panel runs sandboxed. It only reaches the panel through the calls in [`sdk/uc`](sdk/uc), and each call is checked against the `capabilities` in `addon.json`: `db` (its own SQLite database), `servers.read`, `console.read`, `workflows.run` and `notify`.
+- `server.wasm` — its logic (register it with `uc.Serve` from `init`; `main` never runs), a WebAssembly module the panel runs sandboxed. It only reaches the panel through the calls in [`sdk/uc`](sdk/uc), and each call is checked against the `capabilities` in `addon.json`: `db` (its own SQLite database), `servers.read`, `console.read`, `workflows.run` and `notify`.
 - `ui.js` — its pages, an ES module that exports `mount(element, ctx)`. It uses the panel's React through [`sdk/vite`](sdk/vite).
 - `ui.css` — its styles (utilities only; the panel provides the base and component styles).
 
