@@ -1,0 +1,68 @@
+name: Release addon
+
+# Push a tag <addon>-v<version> (for example events-v1.0.0) to publish that addon. The version must match
+# its addon.json. The registry only lists packages built here, checked by their build attestation.
+
+on:
+  push:
+    tags: ["*-v*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the tag
+        id: tag
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          id="${tag%-v*}"
+          version="${tag##*-v}"
+          [ -f "$id/addon.json" ] || { echo "::error::no addon named $id"; exit 1; }
+          want="$(jq -r .version "$id/addon.json")"
+          [ "$want" = "$version" ] || { echo "::error::tag says $version, $id/addon.json says $want"; exit 1; }
+          [ "$(jq -r .id "$id/addon.json")" = "$id" ] || { echo "::error::addon.json id is not $id"; exit 1; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "name=$(jq -r '.name.en' "$id/addon.json")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build
+        run: bash scripts/pack.sh "${{ steps.tag.outputs.id }}"
+
+      - name: Scan the sources
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: ${{ steps.tag.outputs.id }}
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/${{ steps.tag.outputs.id }}-${{ steps.tag.outputs.version }}.tar.gz
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id="${{ steps.tag.outputs.id }}"
+          v="${{ steps.tag.outputs.version }}"
+          notes="$id/CHANGES.md"
+          body="$(awk -v v="## $v" '$0==v{f=1;next} /^## /{f=0} f' "$notes" 2>/dev/null || true)"
+          [ -n "$body" ] || body="- ${{ steps.tag.outputs.name }} $v"
+          gh release create "$GITHUB_REF_NAME" "dist/$id-$v.tar.gz" "dist/$id-$v.tar.gz.sha256" \
+            --title "${{ steps.tag.outputs.name }} $v" --notes "$body"

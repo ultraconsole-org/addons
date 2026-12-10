@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "events",
+  "version": "1.0.0",
+  "panel": "1.1.0",
+  "name": { "en": "Events", "es": "Eventos" },
+  "summary": {
+    "en": "Run workflow steps when something happens: a server stops, fills up, lags or prints a line.",
+    "es": "Ejecuta pasos de workflow cuando algo pasa: un servidor se detiene, se llena, va lento o escribe una línea."
+  },
+  "description": {
+    "en": "Events works like Workflows, but each one starts on its own when a server does something: it starts, stops or crashes, a player joins or leaves, it fills up or empties, TPS drops, CPU or RAM go above a limit, or the console prints a line you choose.\n\nSteps run in stages, with parallel steps, waits, conditions, commands, backups, restarts and webhooks. Each event watches one server or several, runs on the server that fired it or on a fixed one, and waits a cooldown before it fires again.\n\nPermissions are its own: who can see, create, edit, delete, turn on and off, run, and read the history.",
+    "es": "Eventos funciona como Workflows, pero cada uno arranca solo cuando un servidor hace algo: inicia, se detiene o se cae, entra o sale un jugador, se llena o se vacía, baja el TPS, el CPU o la RAM pasan un límite, o la consola escribe una línea que elijas.\n\nLos pasos van por etapas, con pasos en paralelo, esperas, condiciones, comandos, respaldos, reinicios y webhooks. Cada evento vigila uno o varios servidores, corre en el servidor que lo disparó o en uno fijo, y espera un enfriamiento antes de volver a dispararse.\n\nTiene sus propios permisos: quién puede ver, crear, editar, borrar, activar, ejecutar y leer el historial."
+  },
+  "author": "UltraConsole",
+  "repo": "https://github.com/ultraconsole-org/addons/tree/master/events",
+  "categories": ["automation"],
+  "capabilities": ["db", "servers.read", "console.read", "workflows.run", "notify"],
+  "tick": true,
+  "server": "server.wasm",
+  "ui": "ui.js",
+  "css": "ui.css",
+  "permissions": [
+    { "key": "view", "label": { "en": "See events", "es": "Ver eventos" }, "description": { "en": "The list of events and their steps.", "es": "La lista de eventos y sus pasos." } },
+    { "key": "create", "label": { "en": "Create", "es": "Crear" }, "description": { "en": "Only on servers where they can edit Workflows.", "es": "Solo en servidores donde puede editar Workflows." } },
+    { "key": "edit", "label": { "en": "Edit", "es": "Editar" }, "description": { "en": "Change triggers and steps.", "es": "Cambiar disparadores y pasos." } },
+    { "key": "delete", "label": { "en": "Delete", "es": "Borrar" } },
+    { "key": "toggle", "label": { "en": "Turn on and off", "es": "Activar y desactivar" } },
+    { "key": "run", "label": { "en": "Run and cancel", "es": "Ejecutar y cancelar" }, "description": { "en": "Run an event by hand and stop a run.", "es": "Ejecutar un evento a mano y detener una ejecución." } },
+    { "key": "history", "label": { "en": "History", "es": "Historial" }, "description": { "en": "Past runs with each step's output.", "es": "Ejecuciones pasadas con la salida de cada paso." } }
+  ],
+  "pages": [
+    { "key": "events", "label": { "en": "Events", "es": "Eventos" }, "perm": "view" },
+    { "key": "history", "label": { "en": "History", "es": "Historial" }, "perm": "history" },
+    { "key": "permissions", "label": { "en": "Permissions", "es": "Permisos" }, "builtin": "permissions" }
+  ]
+}
